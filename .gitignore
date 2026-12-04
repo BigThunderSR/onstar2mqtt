@@ -20,3 +20,4 @@ onstar2mqtt.env
 # Cache files (per-VIN)
 .unit_cache_*.json
 .state_cache_*.json
+.vehicle_info_*.json

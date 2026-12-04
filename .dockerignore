@@ -13,6 +13,7 @@ onstar2mqtt.env
 
 # Unit cache files (per-VIN)
 .unit_cache_*.json
+.vehicle_info_*.json
 
 # Test and development scripts that may contain sensitive data
 docker-run-test.sh

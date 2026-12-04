@@ -180,7 +180,7 @@ MQTT auto discovery is enabled. For further integrations and screenshots see [HA
 
 - **Sharing a full/ongoing console log** (startup, polling, an error trace) → set **`LOG_REDACT=true`**. It scrubs every log line.
 - **Contributing a fixture or sharing one raw diagnostics snapshot** → just press **Dump Diagnostics**. The dumped file is redacted by default (`ONSTAR_DUMP_BUTTON_REDACT`), so the file is safe on its own — you don't need `LOG_REDACT` for the file.
-- **Gotcha:** the button only redacts the dump payload. If you paste the *whole console* around a button press (not just the saved file), the VIN and other PII in the surrounding log lines are only masked when `LOG_REDACT=true`.
+- **Gotcha:** the button only redacts the dump payload. If you paste the _whole console_ around a button press (not just the saved file), the VIN and other PII in the surrounding log lines are only masked when `LOG_REDACT=true`.
 
 #### (1) Redact ongoing logs
 

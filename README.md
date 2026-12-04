@@ -212,6 +212,17 @@ A "Command DumpDiagnostics" button is auto-added to Home Assistant and **enabled
 - The device_tracker auto discovery config is published to: `homeassistant/device_tracker/YOUR_CAR_VIN/config` and the GPS coordinates are still read from the original topic automatically at: `homeassistant/device_tracker/YOUR_CAR_VIN/getlocation/state`
 - Also added GPS based speed and direction to the device_tracker attributes
 
+### Vehicle Info Fallback
+
+The vehicle's make, model and year come from the OnStar vehicle list and are used for the Home Assistant device name and the device_tracker's unique ID. If GM returns an error for that list (HTTP 404 or 5xx), onstar2mqtt keeps running with the configured VIN and fills in make/model/year from, in order:
+
+1. The OnStar vehicle details lookup for the configured VIN (a separate query that may still work when the list doesn't).
+2. `ONSTAR_VEHICLE_MAKE`, `ONSTAR_VEHICLE_MODEL`, `ONSTAR_VEHICLE_YEAR` (Optional) - Only used in this fallback; they never override a successful vehicle list or details lookup.
+3. The last successful lookup, cached as `.vehicle_info_<VIN>.json` in `UNIT_CACHE_DIR`, then `TOKEN_LOCATION`, then the current directory.
+4. The retained Home Assistant discovery config previously published by onstar2mqtt.
+
+Existing installs normally don't need to set anything. If none of these sources has the info (e.g. a new install), onstar2mqtt exits and asks you to set the variables. If you do set them, match the values Home Assistant currently shows (device model is "year model", manufacturer is make) — different values create a new device_tracker entity.
+
 ### Commands with Options via MQTT
 
 **NEW** - Ability to send commands with options using MQTT now works

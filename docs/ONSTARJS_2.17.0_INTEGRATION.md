@@ -4,13 +4,13 @@
 
 GM retired the GraphQL garage endpoint `POST /mbff/garage/v1`, which broke the vehicle list, vehicle details, OnStar plan, recall and warranty requests (#1108). onstarjs2 2.17.0 (BigThunderSR/OnStarJS PR #936) moves these methods to new GET endpoints:
 
-| Method                 | New endpoint                                                  |
-| ---------------------- | ------------------------------------------------------------- |
-| `getAccountVehicles`   | `/API-10278/mbff/garage-assets/v1/assets`                     |
-| `getVehicleDetails`    | `/API-10276/mbff/vehicle-details/v1/{VIN}/details`            |
-| `getOnstarPlan`        | `/API-10276/mbff/vehicle-details/v1/{VIN}/plans`              |
-| `getVehicleRecallInfo` | `/API-10276/mbff/vehicle-details/v1/{VIN}/recalls`            |
-| `getWarrantyInfo`      | `/API-10276/mbff/vehicle-details/v1/{VIN}/warranty`           |
+| Method                 | New endpoint                                        |
+| ---------------------- | --------------------------------------------------- |
+| `getAccountVehicles`   | `/API-10278/mbff/garage-assets/v1/assets`           |
+| `getVehicleDetails`    | `/API-10276/mbff/vehicle-details/v1/{VIN}/details`  |
+| `getOnstarPlan`        | `/API-10276/mbff/vehicle-details/v1/{VIN}/plans`    |
+| `getVehicleRecallInfo` | `/API-10276/mbff/vehicle-details/v1/{VIN}/recalls`  |
+| `getWarrantyInfo`      | `/API-10276/mbff/vehicle-details/v1/{VIN}/warranty` |
 
 The library keeps the `data.vehicles` and `data.vehicleDetails` wrappers, but the GraphQL transport fields (`errors`, `extensions`, `dataPresent`) are gone and some data fields changed. See the upstream [GARAGE_API_MIGRATION.md](https://github.com/BigThunderSR/OnStarJS/blob/master/docs/GARAGE_API_MIGRATION.md) for the full field comparison.
 
@@ -56,7 +56,7 @@ The sensor stayed current because `publishVehicleRecalls()` runs on every poll a
 
 ### Vehicle info fallback (`src/vehicle-info.js`)
 
-`fetchVehicleDetailsInfo()` passes the numeric `year` through unchanged. `Vehicle.toString()`, the device_tracker `unique_id` round-trip (`parseTrackerConfig`), the sensor device `model` and the `.vehicle_info_<VIN>.json` cache produce the same values for `2024` and `"2024"` (covered by tests). The comment was corrected: details come from a separate endpoint, not a different query on the garage endpoint. Any error from `getVehicleDetails` (for example on vehicles without a subscription) is caught and the fallback returns `null`, as before.
+`fetchVehicleDetailsInfo()` passes the numeric `year` through unchanged. `Vehicle.toString()`, the device*tracker `unique_id` round-trip (`parseTrackerConfig`), the sensor device `model` and the `.vehicle_info*<VIN>.json`cache produce the same values for`2024`and`"2024"`(covered by tests). The comment was corrected: details come from a separate endpoint, not a different query on the garage endpoint. Any error from`getVehicleDetails`(for example on vehicles without a subscription) is caught and the fallback returns`null`, as before.
 
 ### `src/deps/index.cjs`
 
@@ -73,16 +73,16 @@ Not used at runtime (`src/index.js` requires `onstarjs2` directly; nothing requi
 
 A read-only run against one vehicle (isolated test broker, `LOG_REDACT=true`, `LOG_LEVEL=debug`), comparing `main` with this change:
 
-| Check                                             | `main`                          | This change              |
-| ------------------------------------------------- | ------------------------------- | ------------------------ |
-| Account address in logs (`LOG_REDACT=true`)      | Yes (keys and values)           | No (`<REDACTED>`)        |
-| Owner account number in logs (`LOG_REDACT=true`) | Not checked                     | No                       |
-| Account address in MQTT                           | No                              | No                       |
-| Recall sensor published by startup `checkRecalls` | No ("No recall data received")  | Yes                      |
-| Recall sensor published by the recall command     | No                              | Yes                      |
-| OnStar Plan `plan_expiry_info`                    | Present (`[]`)                  | Removed                  |
-| SXM sensor state                                  | `None`                          | `Unavailable`            |
-| SXM button config published                       | Yes                             | No                       |
+| Check                                             | `main`                         | This change       |
+| ------------------------------------------------- | ------------------------------ | ----------------- |
+| Account address in logs (`LOG_REDACT=true`)       | Yes (keys and values)          | No (`<REDACTED>`) |
+| Owner account number in logs (`LOG_REDACT=true`)  | Not checked                    | No                |
+| Account address in MQTT                           | No                             | No                |
+| Recall sensor published by startup `checkRecalls` | No ("No recall data received") | Yes               |
+| Recall sensor published by the recall command     | No                             | Yes               |
+| OnStar Plan `plan_expiry_info`                    | Present (`[]`)                 | Removed           |
+| SXM sensor state                                  | `None`                         | `Unavailable`     |
+| SXM button config published                       | Yes                            | No                |
 
 That vehicle returned `year` as a string from `getAccountVehicles` and as a number (same value) from `getVehicleDetails`, plan statuses `Active` and `NotActive`, and plan types `ONSTAR` and `DATA`. Its `planInfo` entries also included `expiryDate` and `cancelDate`.
 

@@ -93,7 +93,7 @@ A second vehicle on the same login (also a shared/`DRIVER` vehicle) was run with
 - `getVehicleRecallInfo` returned no recalls and the recall sensor was published with `0`.
 - `proactiveAlert` and `setHotspotInfo` were ineligible, and `onstarInfo` had no `associatedDate` or `accountType`.
 
-No owner (primary) account was available for this check.
+An owner (primary) account was then run with this change (`LOG_REDACT=true`, `LOG_LEVEL=debug`). Its `onstarInfo` had `isShared: false` plus `associatedDate` and `accountType`, and `permissions.accountPermissions` was empty (so `acctNum` could not be checked). Every identifying value GM returned (address fields, `ownerAccount`, `onstarAccountNumber`, `vehicleId`, VIN, radio ID) was searched for in the logs: none appeared. In MQTT, only the VIN (topics and device identifiers, by design) and the SXM entry's `additionalInfo.radioId` inside `plan_info` appeared; the latter is unchanged from `main`, which also published the full `planInfo`.
 
 ## Shared (Driver) Accounts
 

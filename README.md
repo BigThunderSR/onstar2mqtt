@@ -107,9 +107,9 @@ For technical details, see [docs/API_MIGRATION_CHANGES.md](docs/API_MIGRATION_CH
 GM retired the GraphQL garage endpoint (`/mbff/garage/v1`, see #1108). Starting with onstarjs2 2.17.0, the vehicle list, vehicle details, OnStar plan, recall and warranty data come from new endpoints. Effects in OnStar2MQTT:
 
 - **OnStar Plan sensor:** the `plan_expiry_info` attribute was removed because GM no longer returns it. The new plan fields (`offeringId`, `planName`, `type`, `planType`, `isExpiring`) are included in `plan_info`. Active plans are counted case-insensitively (GM returns both `Active` and `ACTIVE`).
-- **SiriusXM:** GM provides no replacement endpoint. The Get SXM Subscription Info button was removed; sending `{"command": "getSxmSubscriptionInfo"}` sets the SXM sensor to `Unavailable`.
+- **SiriusXM:** the dedicated SiriusXM subscription endpoint is gone and onstarjs2 has no replacement. The Get SXM Subscription Info button was removed; sending `{"command": "getSxmSubscriptionInfo"}` sets the SXM sensor to `Unavailable`. The OnStar Plan sensor's `plan_info` can still contain `type: "SXM"` entries (status, dates, radio ID), but in testing they did not match the vehicles' actual SiriusXM subscriptions, so they are not used for the SXM sensor.
 - **Shared (driver) accounts:** in the onstarjs2 2.17.0 testing (owner and shared account on the same vehicles), the shared account received the same `planInfo` as the owner. The differences were in `onstarInfo` (`isShared: true`, no `associatedDate` or `accountType`), fewer `permissions`, and the `proactiveAlert` and `setHotspotInfo` commands being ineligible.
-- **Privacy:** vehicle details and plan results now include the account holder's postal address (`onstarInfo.address`). It is excluded from the Get Vehicle Details / Get OnStar Plan log output and is not published to MQTT.
+- **Privacy:** vehicle details and plan results now include the account holder's postal address (`onstarInfo.address`). It is not published to MQTT. It appears in the Get Vehicle Details / Get OnStar Plan log output unless `LOG_REDACT=true`, which masks it along with the owner account number.
 
 ## Running
 
@@ -191,7 +191,7 @@ MQTT auto discovery is enabled. For further integrations and screenshots see [HA
 
 #### (1) Redact ongoing logs
 
-- **`LOG_REDACT`** (Default: `false`) - When set to `true`, all log output is automatically scrubbed of PII — VIN, device ID, OnStar/MQTT credentials, account number, vehicle ID, email, phone number, and GPS coordinates (including EV charging location) — so logs can be shared for support without manual redaction. VIN-bearing MQTT topics stay readable (shown as `<VIN>`). Works at any `LOG_LEVEL`, and is independent of the Dump Diagnostics button below.
+- **`LOG_REDACT`** (Default: `false`) - When set to `true`, all log output is automatically scrubbed of PII — VIN, device ID, OnStar/MQTT credentials, account number, vehicle ID, email, phone number, account holder postal address, and GPS coordinates (including EV charging location) — so logs can be shared for support without manual redaction. VIN-bearing MQTT topics stay readable (shown as `<VIN>`). Works at any `LOG_LEVEL`, and is independent of the Dump Diagnostics button below.
 
 #### (2) Dump Diagnostics button
 
@@ -245,7 +245,7 @@ Existing installs normally don't need to set anything. If none of these sources 
   - `{"command": "stopLights"}`
   - `{"command": "refreshEVChargingMetrics"}` (get live charging data)
   - `{"command": "getWarrantyInfo"}` (get vehicle warranty details)
-  - ~~`{"command": "getSxmSubscriptionInfo"}`~~ (no longer available from GM - sets the SXM sensor to `Unavailable`)
+  - ~~`{"command": "getSxmSubscriptionInfo"}`~~ (SiriusXM subscription endpoint retired - sets the SXM sensor to `Unavailable`)
 
 ### MQTT Button Auto-Discovery
 

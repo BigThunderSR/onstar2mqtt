@@ -2,7 +2,7 @@ const assert = require('assert');
 const logger = require('../src/logger');
 const MQTT = require('../src/mqtt');
 const Vehicle = require('../src/vehicle');
-const { isActivePlan, withoutAccountAddress, getRecallPayload, logResponseData } = require('../src/garage');
+const { isActivePlan, getRecallPayload, logResponseData } = require('../src/garage');
 const vehicleDetailsSample = require('./command-sample-getVehicleDetails.json');
 const onstarPlanSample = require('./command-sample-getOnstarPlan.json');
 const recallSample = require('./command-sample-getVehicleRecallInfo.json');
@@ -26,31 +26,12 @@ describe('Garage API helpers', () => {
         });
     });
 
-    describe('withoutAccountAddress', () => {
-        it('drops onstarInfo.address and keeps the other fields', () => {
-            const details = vehicleDetailsSample.data.vehicleDetails;
-            const result = withoutAccountAddress(details);
-            assert.strictEqual('address' in result.onstarInfo, false);
-            assert.strictEqual(result.onstarInfo.ownerAccount, details.onstarInfo.ownerAccount);
-            assert.strictEqual(result.make, details.make);
-        });
-
-        it('does not mutate the input', () => {
-            const details = structuredClone(vehicleDetailsSample.data.vehicleDetails);
-            withoutAccountAddress(details);
-            assert.ok(details.onstarInfo.address);
-        });
-
-        it('returns data without onstarInfo unchanged', () => {
-            const data = { warrantyInfo: [] };
-            assert.strictEqual(withoutAccountAddress(data), data);
-        });
-    });
-
     describe('logResponseData', () => {
         let messages;
         let originalInfo;
         let originalDebug;
+        const onstarInfo = vehicleDetailsSample.data.vehicleDetails.onstarInfo;
+        const addressValues = [onstarInfo.address.line1, onstarInfo.address.line2, onstarInfo.address.city];
 
         beforeEach(() => {
             messages = [];
@@ -63,27 +44,43 @@ describe('Garage API helpers', () => {
         afterEach(() => {
             logger.info = originalInfo;
             logger.debug = originalDebug;
+            delete process.env.LOG_REDACT;
         });
 
-        const assertNoAddress = () => {
-            const address = vehicleDetailsSample.data.vehicleDetails.onstarInfo.address;
+        const assertAccountMasked = () => {
             const joined = messages.join('\n');
-            assert.ok(!joined.includes('"address"'), 'address key was logged');
-            [address.line1, address.line2, address.city].forEach(value =>
-                assert.ok(!joined.includes(value), `address value was logged: ${value}`));
+            assert.ok(joined.includes('"address":"<REDACTED>"'), 'address was not masked');
+            assert.ok(joined.includes('"ownerAccount":"<REDACTED>"'), 'ownerAccount was not masked');
+            addressValues.forEach(value => assert.ok(!joined.includes(value), `address value was logged: ${value}`));
+            assert.ok(!joined.includes(`"ownerAccount":"${onstarInfo.ownerAccount}"`));
         };
 
-        it('does not log the account address from vehicle details (info or debug)', () => {
+        it('logs the account address and owner account when LOG_REDACT is off', () => {
             logResponseData('VEHICLE DETAILS', vehicleDetailsSample.data.vehicleDetails);
-            assert.ok(messages.some(m => m.startsWith('onstarInfo:')));
-            assertNoAddress();
+            const joined = messages.join('\n');
+            addressValues.forEach(value => assert.ok(joined.includes(value), `missing ${value}`));
+            assert.ok(joined.includes(`"ownerAccount":"${onstarInfo.ownerAccount}"`));
         });
 
-        it('does not log the account address from the OnStar plan', () => {
-            logResponseData('ONSTAR PLAN', onstarPlanSample.data.vehicleDetails, { arrayKey: 'planInfo', itemLabel: 'Plan' });
+        it('masks the address and owner account in vehicle details when LOG_REDACT=true (info and debug)', () => {
+            process.env.LOG_REDACT = 'true';
+            logResponseData('VEHICLE DETAILS', vehicleDetailsSample.data.vehicleDetails);
             assert.ok(messages.some(m => m.startsWith('onstarInfo:')));
+            assertAccountMasked();
+        });
+
+        it('masks the address and owner account in the OnStar plan when LOG_REDACT=true', () => {
+            process.env.LOG_REDACT = 'true';
+            logResponseData('ONSTAR PLAN', onstarPlanSample.data.vehicleDetails, { arrayKey: 'planInfo', itemLabel: 'Plan' });
             assert.ok(messages.some(m => m.startsWith('  Plan 1:')));
-            assertNoAddress();
+            assertAccountMasked();
+        });
+
+        it('does not mutate the input when redacting', () => {
+            process.env.LOG_REDACT = 'true';
+            const details = structuredClone(vehicleDetailsSample.data.vehicleDetails);
+            logResponseData('VEHICLE DETAILS', details);
+            assert.deepStrictEqual(details, vehicleDetailsSample.data.vehicleDetails);
         });
     });
 

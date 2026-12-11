@@ -7,10 +7,12 @@ const SENSITIVE_KEYS = new Set([
     'token', 'tokens', 'accesstoken', 'refreshtoken', 'idtoken',
     'authorization', 'secret',
     'vin', 'deviceid', 'vehicleid',
-    'onstaraccountnumber', 'accountnumber',
+    'onstaraccountnumber', 'accountnumber', 'owneraccount',
     'email', 'emailaddress', 'username',
     'firstname', 'lastname', 'middlename',
     'phonenumber', 'phone', 'mobilephone',
+    // vehicle details / OnStar plan: account holder's postal address in onstarInfo
+    'address',
     'latitude', 'longitude', 'lat', 'lon', 'lng',
     // getEVChargingMetrics: 'loc' is a "lat,lng" string, 'clocLoc' the charge location
     'loc', 'clocloc',

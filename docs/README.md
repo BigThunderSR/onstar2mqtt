@@ -9,7 +9,7 @@ This directory contains documentation for OnStar2MQTT's development history and 
 **Integration summary** for onstarjs2 2.17.0 (GM garage API migration, #1108).
 
 - **Result shape changes**: no `.response`/GraphQL fields, numeric `year` in details, new plan fields, SiriusXM deprecated
-- **Fixes**: active-plan count, account address kept out of logs, recall command/periodic paths
+- **Fixes**: active-plan count, `LOG_REDACT` now masks the account address and owner account, recall command/periodic paths
 - **Docs**: shared-account plan data, SXM button removal
 
 **Audience**: Developers, maintainers, users upgrading to onstarjs2 2.17.0

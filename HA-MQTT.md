@@ -275,6 +275,8 @@ entities:
 
 **No longer available.** GM retired the endpoint that provided SiriusXM subscription data, and onstarjs2 2.17.0 has no replacement (`getSxmSubscriptionInfo` is deprecated and makes no request). The **Get SXM Subscription Info** button was removed.
 
+The OnStar Plan sensor's `plan_info` attribute can still include `type: "SXM"` entries (status, dates, radio ID). In testing they did not match the vehicles' actual SiriusXM subscriptions (an entry was missing for a subscribed vehicle and reported `ACTIVE` for an unsubscribed one), so they are not used for this sensor.
+
 - **Entity**: `sensor.<vehicle_name>_sxm_subscription`
 - **State**: `Unavailable` if `{"command": "getSxmSubscriptionInfo"}` is still sent. This means the data cannot be retrieved, not that the vehicle has no subscription.
 - **Attributes**: `deprecated: true`, `message` (the onstarjs2 deprecation warning), `last_updated`
@@ -716,7 +718,7 @@ _Data Retrieval:_
 - **Refresh EV Charging Metrics** (new in OnStarJS 2.14.0 - live data)
 - **Get Vehicle Recall Info** (new in OnStarJS 2.12.0)
 - **Get Warranty Info** (new in OnStarJS 2.16.0)
-- ~~Get SXM Subscription Info~~ (removed - GM no longer provides SiriusXM data)
+- ~~Get SXM Subscription Info~~ (removed - SiriusXM subscription endpoint retired)
 
 **⚠️ Warning:** Only enable buttons you need and understand. Accidentally pressing the wrong button could trigger unwanted actions on your vehicle.
 
@@ -792,7 +794,7 @@ icon: "mdi:car-electric"
   - `{"command": "refreshEVChargingMetrics"}`
 - Get Warranty Info (get vehicle warranty coverage details)
   - `{"command": "getWarrantyInfo"}`
-- ~~Get SXM Subscription Info~~ (no longer available from GM - sets the SXM sensor to `Unavailable`)
+- ~~Get SXM Subscription Info~~ (SiriusXM subscription endpoint retired - sets the SXM sensor to `Unavailable`)
   - ~~`{"command": "getSxmSubscriptionInfo"}`~~
 
 ### Trigger Precondition via Calendar
@@ -1071,7 +1073,7 @@ Commands Implemented in this Program:
 5. `getOnstarPlan` (get OnStar service plan details and status — since onstarjs2 2.17.0, shared (driver) accounts were observed to receive the same plan details as the owner; only `onstarInfo` differs)
 6. `getVehicleRecallInfo` (get active vehicle recall information)
 7. `getWarrantyInfo` (get vehicle warranty coverage details and status)
-8. ~~`getSxmSubscriptionInfo`~~ (no longer available from GM - sets the SXM sensor to `Unavailable`)
+8. ~~`getSxmSubscriptionInfo`~~ (SiriusXM subscription endpoint retired - sets the SXM sensor to `Unavailable`)
 
 ### Lovelace Dashboard
 

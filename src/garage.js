@@ -1,18 +1,8 @@
 const logger = require('./logger');
+const { redactIfEnabled } = require('./redact');
 
 // GM returns "Active", "ACTIVE" and "NotActive"; a substring match would also count "NotActive".
 const isActivePlan = plan => String(plan?.status ?? '').toLowerCase() === 'active';
-
-// onstarInfo.address is the account holder's postal address and must not be logged.
-function withoutAccountAddress(data) {
-    const onstarInfo = data?.onstarInfo;
-    if (!onstarInfo || typeof onstarInfo !== 'object' || !('address' in onstarInfo)) {
-        return data;
-    }
-    const rest = { ...onstarInfo };
-    delete rest.address;
-    return { ...data, onstarInfo: rest };
-}
 
 // onstarjs2 returns { data: { vehicleDetails: { recallInfo } } } with no .response wrapper.
 function getRecallPayload(res) {
@@ -40,7 +30,8 @@ const logResponseData = (header, data, opts = {}) => {
         logger.info(border);
         return;
     }
-    data = withoutAccountAddress(data);
+    // Fields are flattened into strings below, so LOG_REDACT's key-based masking must run first.
+    data = redactIfEnabled(data);
     for (const [key, value] of Object.entries(data)) {
         if (opts.arrayKey && key === opts.arrayKey) continue; // logged separately below
         if (value === null || value === undefined) {
@@ -85,7 +76,6 @@ const logResponseData = (header, data, opts = {}) => {
 
 module.exports = {
     isActivePlan,
-    withoutAccountAddress,
     getRecallPayload,
     logResponseData,
 };

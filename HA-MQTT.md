@@ -484,6 +484,19 @@ For **Connected Access plan** users whose diagnostics returns 403, these 8 senso
 - **Complementary**: These provide additional metrics not available in the automatic diagnostics (which refresh every 30 minutes)
 - **Persistent**: Sensor values remain until the next button press
 
+### Pull Refresh Before Diagnostics (Optional)
+
+The periodic diagnostics poll reads GM's stored vehicle health snapshot, which GM does not always refresh from the vehicle on its own. If odometer, battery level, range, or tire pressures stay frozen between polls, you can have OnStar2MQTT send a pull-to-refresh (`refreshEVChargingMetrics`) before the diagnostics read:
+
+| Variable                       | Default | Description                                                                        |
+| ------------------------------ | ------- | ---------------------------------------------------------------------------------- |
+| `ONSTAR_PULL_REFRESH_INTERVAL` | `0`     | Minimum time between refreshes, in milliseconds. `0` disables the feature.         |
+| `ONSTAR_PULL_REFRESH_SETTLE`   | `20000` | Time to wait after the refresh before reading diagnostics, in milliseconds.        |
+
+- **EV only**: The refresh uses the EV charging metrics endpoint. On non-EV vehicles it fails and logs a warning, and the poll continues normally.
+- **Wakes the vehicle**: Each refresh wakes the vehicle, so set the interval well above `ONSTAR_REFRESH`, for example `7200000` (2 hours).
+- **Diagnostics only**: The refresh updates the data read by the diagnostics poll. The `ev_charging_*` sensors above still update only when you press one of the EV charging metrics buttons.
+
 ### Example Lovelace Cards
 
 ```yaml

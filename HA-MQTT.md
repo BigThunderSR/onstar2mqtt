@@ -277,6 +277,17 @@ entities:
 
 The OnStar Plan sensor's `plan_info` attribute can still include a `type: "SXM"` entry. In testing it appeared only for the vehicle with a SiriusXM subscription, but it carried just a status, `isExpiring` and a radio ID (no plan name, package or dates), so it is not used for this sensor.
 
+If you want that status in Home Assistant anyway, a template sensor can read it from the OnStar Plan sensor (updated when **Get OnStar Plan** is pressed). `none` only means GM returned no SXM entry:
+
+```yaml
+template:
+  - sensor:
+      - name: "SXM Plan Status"
+        state: >
+          {{ (state_attr('sensor.<vehicle_name>_onstar_plan', 'plan_info') or [])
+             | selectattr('type', 'eq', 'SXM') | map(attribute='status') | list | first | default('none', true) }}
+```
+
 - **Entity**: `sensor.<vehicle_name>_sxm_subscription`
 - **State**: `Unavailable` if `{"command": "getSxmSubscriptionInfo"}` is still sent. This means the data cannot be retrieved, not that the vehicle has no subscription.
 - **Attributes**: `deprecated: true`, `message` (the onstarjs2 deprecation warning), `last_updated`

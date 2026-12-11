@@ -138,6 +138,12 @@ describe('redact', () => {
             assert.strictEqual(out.onstarInfo.isShared, true);
         });
 
+        it('masks acctNum in vehicle details account permissions by key', () => {
+            const out = redact({ permissions: { accountPermissions: [{ acctNum: '000000001', permissions: ['TEST_PERMISSION'] }] } }, secrets);
+            assert.strictEqual(out.permissions.accountPermissions[0].acctNum, '<REDACTED>');
+            assert.deepStrictEqual(out.permissions.accountPermissions[0].permissions, ['TEST_PERMISSION']);
+        });
+
         it('recurses into nested objects and arrays', () => {
             const out = redact({ a: [{ password: 'x', vin: '1G1FW6S07N4123456' }] }, secrets);
             assert.strictEqual(out.a[0].password, '<REDACTED>');

@@ -8,6 +8,8 @@ const SENSITIVE_KEYS = new Set([
     'authorization', 'secret',
     'vin', 'deviceid', 'vehicleid',
     'onstaraccountnumber', 'accountnumber', 'owneraccount',
+    // vehicle details: permissions.accountPermissions[].acctNum
+    'acctnum',
     'email', 'emailaddress', 'username',
     'firstname', 'lastname', 'middlename',
     'phonenumber', 'phone', 'mobilephone',

@@ -43,7 +43,7 @@ The address was never part of the published MQTT sensor states.
 
 - When the result has `deprecated: true`, the SXM sensor state is `Unavailable` with `deprecated: true` and a `message` attribute, instead of `None` (which suggested no subscription).
 - The Get SXM Subscription Info button was removed from auto-discovery. The command remains available on the command topic. The old retained button config is not cleared automatically; see HA-MQTT.md for the manual cleanup.
-- `planInfo` can contain `type: "SXM"` entries (status, dates, `additionalInfo.radioId`), but they are not a replacement for the old SXM data: on the tested account, a vehicle with an active SiriusXM subscription had no SXM entry, and a vehicle without one had an SXM entry with status `ACTIVE`. They are not mapped to the SXM sensor. They remain in the OnStar Plan sensor's `plan_info` and are counted in `active_plans`.
+- `planInfo` can contain a `type: "SXM"` entry. On the tested account it appeared only for the vehicle with a SiriusXM subscription (status `ACTIVE`, `isExpiring: true`, `additionalInfo.radioId`), but it had no plan name, product code or dates, so it cannot replace the old SXM data (package, expiry, subscription list). It is not mapped to the SXM sensor. It remains in the OnStar Plan sensor's `plan_info` and is counted in `active_plans`.
 
 ### Recall paths (`src/index.js`)
 
@@ -89,7 +89,7 @@ That vehicle returned `year` as a string from `getAccountVehicles` and as a numb
 A second vehicle on the same login (also a shared/`DRIVER` vehicle) was run with this change only. All rows above matched the "This change" column. In addition:
 
 - Plan statuses were `Active`, `ACTIVE` and `NotActive`: the sensor reported 3 active plans, where the old exact `'Active'` match would have reported 2. The `ACTIVE` entry was the `SXM` one.
-- Plan types included `SXM`. That entry carried an extra `additionalInfo.radioId` field; `plan_info` (published to MQTT) includes it, as did the full `planInfo` on `main`. This vehicle has no SiriusXM subscription, while the first vehicle (which has one) had no SXM entry.
+- Plan types included `SXM`. That entry carried an extra `additionalInfo.radioId` field; `plan_info` (published to MQTT) includes it, as did the full `planInfo` on `main`. This vehicle has a SiriusXM subscription; the first vehicle has none and had no SXM entry. The SXM entry had no plan name, product code or dates.
 - `getVehicleRecallInfo` returned no recalls and the recall sensor was published with `0`.
 - `proactiveAlert` and `setHotspotInfo` were ineligible, and `onstarInfo` had no `associatedDate` or `accountType`.
 

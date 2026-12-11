@@ -275,7 +275,7 @@ entities:
 
 **No longer available.** GM retired the endpoint that provided SiriusXM subscription data, and onstarjs2 2.17.0 has no replacement (`getSxmSubscriptionInfo` is deprecated and makes no request). The **Get SXM Subscription Info** button was removed.
 
-The OnStar Plan sensor's `plan_info` attribute can still include `type: "SXM"` entries (status, dates, radio ID). In testing they did not match the vehicles' actual SiriusXM subscriptions (an entry was missing for a subscribed vehicle and reported `ACTIVE` for an unsubscribed one), so they are not used for this sensor.
+The OnStar Plan sensor's `plan_info` attribute can still include a `type: "SXM"` entry. In testing it appeared only for the vehicle with a SiriusXM subscription, but it carried just a status, `isExpiring` and a radio ID (no plan name, package or dates), so it is not used for this sensor.
 
 - **Entity**: `sensor.<vehicle_name>_sxm_subscription`
 - **State**: `Unavailable` if `{"command": "getSxmSubscriptionInfo"}` is still sent. This means the data cannot be retrieved, not that the vehicle has no subscription.

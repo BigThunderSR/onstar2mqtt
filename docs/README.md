@@ -4,6 +4,16 @@ This directory contains documentation for OnStar2MQTT's development history and 
 
 ## Files
 
+### [ONSTARJS_2.17.0_INTEGRATION.md](./ONSTARJS_2.17.0_INTEGRATION.md)
+
+**Integration summary** for onstarjs2 2.17.0 (GM garage API migration, #1108).
+
+- **Result shape changes**: no `.response`/GraphQL fields, numeric `year` in details, new plan fields, SiriusXM deprecated
+- **Fixes**: active-plan count, account address kept out of logs, recall command/periodic paths
+- **Docs**: shared-account plan data, SXM button removal
+
+**Audience**: Developers, maintainers, users upgrading to onstarjs2 2.17.0
+
 ### [ONSTARJS_2.16.0_INTEGRATION.md](./ONSTARJS_2.16.0_INTEGRATION.md)
 
 **Integration summary** for OnStarJS 2.16.0 new commands and upstream caveats.

@@ -104,7 +104,12 @@ For technical details, see [docs/API_MIGRATION_CHANGES.md](docs/API_MIGRATION_CH
 
 ### OnStar API Changes
 
-The OnStar API now only returns full plan details from `getOnstarPlan` for **primary account holders**; shared accounts will receive partial data.
+GM retired the GraphQL garage endpoint (`/mbff/garage/v1`, see #1108). Starting with onstarjs2 2.17.0, the vehicle list, vehicle details, OnStar plan, recall and warranty data come from new endpoints. Effects in OnStar2MQTT:
+
+- **OnStar Plan sensor:** the `plan_expiry_info` attribute was removed because GM no longer returns it. The new plan fields (`offeringId`, `planName`, `type`, `planType`, `isExpiring`) are included in `plan_info`. Active plans are counted case-insensitively (GM returns both `Active` and `ACTIVE`).
+- **SiriusXM:** GM provides no replacement endpoint. The Get SXM Subscription Info button was removed; sending `{"command": "getSxmSubscriptionInfo"}` sets the SXM sensor to `Unavailable`.
+- **Shared (driver) accounts:** in the onstarjs2 2.17.0 testing (owner and shared account on the same vehicles), the shared account received the same `planInfo` as the owner. The differences were in `onstarInfo` (`isShared: true`, no `associatedDate` or `accountType`), fewer `permissions`, and the `proactiveAlert` and `setHotspotInfo` commands being ineligible.
+- **Privacy:** vehicle details and plan results now include the account holder's postal address (`onstarInfo.address`). It is excluded from the Get Vehicle Details / Get OnStar Plan log output and is not published to MQTT.
 
 ## Running
 
@@ -240,7 +245,7 @@ Existing installs normally don't need to set anything. If none of these sources 
   - `{"command": "stopLights"}`
   - `{"command": "refreshEVChargingMetrics"}` (get live charging data)
   - `{"command": "getWarrantyInfo"}` (get vehicle warranty details)
-  - `{"command": "getSxmSubscriptionInfo"}` (get SiriusXM subscription info)
+  - ~~`{"command": "getSxmSubscriptionInfo"}`~~ (no longer available from GM - sets the SXM sensor to `Unavailable`)
 
 ### MQTT Button Auto-Discovery
 

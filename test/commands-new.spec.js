@@ -3,7 +3,7 @@ const Commands = require('../src/commands');
 const fs = require('fs');
 const path = require('path');
 
-describe('New Commands (OnStarJS 2.12.0)', () => {
+describe('New Commands (OnStarJS 2.17.0 result shapes)', () => {
     let commands;
     let sampleData;
 
@@ -34,20 +34,21 @@ describe('New Commands (OnStarJS 2.12.0)', () => {
     });
 
     describe('getVehicleDetails', () => {
-        it('should return vehicle details', async () => {
+        it('should return vehicle details without GraphQL transport fields', async () => {
             const result = await commands.getVehicleDetails();
             assert(result);
-            assert.strictEqual(result.errors.length, 0);
             assert(result.data);
             assert(result.data.vehicleDetails);
+            assert.strictEqual(result.errors, undefined);
+            assert.strictEqual(result.dataPresent, undefined);
         });
 
-        it('should return correct vehicle make and model', async () => {
+        it('should return correct vehicle make, model and numeric year', async () => {
             const result = await commands.getVehicleDetails();
             const vehicle = result.data.vehicleDetails;
             assert.strictEqual(vehicle.make, 'Chevrolet');
             assert.strictEqual(vehicle.model, 'Blazer EV');
-            assert.strictEqual(vehicle.year, '2024');
+            assert.strictEqual(vehicle.year, 2024);
         });
 
         it('should return OnStar capability status', async () => {
@@ -69,15 +70,23 @@ describe('New Commands (OnStarJS 2.12.0)', () => {
             assert(vehicle.imageUrl);
             assert(vehicle.imageUrl.startsWith('https://'));
         });
+
+        it('should return permissions, commands and onstarInfo', async () => {
+            const vehicle = (await commands.getVehicleDetails()).data.vehicleDetails;
+            assert(vehicle.permissions);
+            assert(Array.isArray(vehicle.vehicleCommands));
+            assert.strictEqual(vehicle.onstarInfo.isShared, false);
+            assert(vehicle.onstarInfo.address);
+        });
     });
 
     describe('getOnstarPlan', () => {
         it('should return OnStar plan information', async () => {
             const result = await commands.getOnstarPlan();
             assert(result);
-            assert.strictEqual(result.errors.length, 0);
             assert(result.data);
             assert(result.data.vehicleDetails);
+            assert.strictEqual(result.errors, undefined);
         });
 
         it('should return vehicle make, model, and year', async () => {
@@ -85,7 +94,7 @@ describe('New Commands (OnStarJS 2.12.0)', () => {
             const vehicle = result.data.vehicleDetails;
             assert.strictEqual(vehicle.make, 'Chevrolet');
             assert.strictEqual(vehicle.model, 'Blazer EV');
-            assert.strictEqual(vehicle.year, '2024');
+            assert.strictEqual(vehicle.year, 2024);
         });
 
         it('should return plan information array', async () => {
@@ -99,18 +108,21 @@ describe('New Commands (OnStarJS 2.12.0)', () => {
             const result = await commands.getOnstarPlan();
             const plan = result.data.vehicleDetails.planInfo[0];
             assert(plan.productCode);
+            assert(plan.offeringId);
+            assert(plan.planName);
             assert(plan.billingCadence);
             assert(plan.status);
             assert(plan.startDate);
             assert(plan.endDate);
-            assert(plan.productType);
+            assert(plan.type);
+            assert(plan.planType);
             assert(typeof plan.isTrial === 'boolean');
+            assert(typeof plan.isExpiring === 'boolean');
         });
 
-        it('should return plan expiry info array', async () => {
+        it('should no longer return planExpiryInfo', async () => {
             const result = await commands.getOnstarPlan();
-            const vehicle = result.data.vehicleDetails;
-            assert(Array.isArray(vehicle.planExpiryInfo));
+            assert.strictEqual(result.data.vehicleDetails.planExpiryInfo, undefined);
         });
     });
 
@@ -179,12 +191,13 @@ describe('New Commands (OnStarJS 2.12.0)', () => {
     });
 
     describe('getVehicleRecallInfo', () => {
-        it('should return vehicle recall information', async () => {
+        it('should return vehicle recall information without a response wrapper', async () => {
             const result = await commands.getVehicleRecallInfo();
             assert(result);
-            assert.strictEqual(result.errors.length, 0);
             assert(result.data);
             assert(result.data.vehicleDetails);
+            assert.strictEqual(result.response, undefined);
+            assert.strictEqual(result.errors, undefined);
         });
 
         it('should return recall info array', async () => {
@@ -226,9 +239,9 @@ describe('New Commands (OnStarJS 2.12.0)', () => {
             }
         });
 
-        it('should indicate data presence', async () => {
+        it('should not include dataPresent', async () => {
             const result = await commands.getVehicleRecallInfo();
-            assert.strictEqual(result.dataPresent, true);
+            assert.strictEqual(result.dataPresent, undefined);
         });
     });
 
@@ -236,9 +249,9 @@ describe('New Commands (OnStarJS 2.12.0)', () => {
         it('should return warranty information', async () => {
             const result = await commands.getWarrantyInfo();
             assert(result);
-            assert.strictEqual(result.errors.length, 0);
             assert(result.data);
             assert(result.data.vehicleDetails);
+            assert.strictEqual(result.errors, undefined);
         });
 
         it('should return warranty info array', async () => {
@@ -275,72 +288,18 @@ describe('New Commands (OnStarJS 2.12.0)', () => {
                 assert(['APPLICABLE', 'EXPIRED'].includes(w.status), `Unexpected status: ${w.status}`);
             });
         });
-
-        it('should indicate data presence', async () => {
-            const result = await commands.getWarrantyInfo();
-            assert.strictEqual(result.dataPresent, true);
-        });
     });
 
     describe('getSxmSubscriptionInfo', () => {
-        it('should return SXM subscription information', async () => {
+        it('should report the deprecated stub', async () => {
             const result = await commands.getSxmSubscriptionInfo();
-            assert(result);
-            assert.strictEqual(result.errors.length, 0);
-            assert(result.data);
-            assert(result.data.vehicleDetails);
+            assert.strictEqual(result.deprecated, true);
+            assert.strictEqual(typeof result.deprecationWarning, 'string');
         });
 
-        it('should return sxmSubscriptionInfo object', async () => {
+        it('should return null sxmSubscriptionInfo', async () => {
             const result = await commands.getSxmSubscriptionInfo();
-            const vehicle = result.data.vehicleDetails;
-            assert(vehicle.sxmSubscriptionInfo);
-            assert(typeof vehicle.sxmSubscriptionInfo === 'object');
-        });
-
-        it('should return radio ID', async () => {
-            const result = await commands.getSxmSubscriptionInfo();
-            const sxmInfo = result.data.vehicleDetails.sxmSubscriptionInfo;
-            assert(sxmInfo.radioId);
-            assert(typeof sxmInfo.radioId === 'string');
-        });
-
-        it('should return subscriptions array', async () => {
-            const result = await commands.getSxmSubscriptionInfo();
-            const sxmInfo = result.data.vehicleDetails.sxmSubscriptionInfo;
-            assert(Array.isArray(sxmInfo.subscriptions));
-            assert(sxmInfo.subscriptions.length > 0);
-        });
-
-        it('should have valid subscription structure', async () => {
-            const result = await commands.getSxmSubscriptionInfo();
-            const sub = result.data.vehicleDetails.sxmSubscriptionInfo.subscriptions[0];
-            assert(sub.subscriptionName);
-            assert(sub.marketType);
-            assert(sub.packageId);
-            assert(sub.startDate);
-            assert('endDate' in sub);
-            assert(Array.isArray(sub.services));
-        });
-
-        it('should have SUBSCRIBED market type for active subscriptions', async () => {
-            const result = await commands.getSxmSubscriptionInfo();
-            const subs = result.data.vehicleDetails.sxmSubscriptionInfo.subscriptions;
-            const subscribedCount = subs.filter(s => s.marketType === 'SUBSCRIBED').length;
-            assert(subscribedCount > 0);
-        });
-
-        it('should return channel account info with radioId', async () => {
-            const result = await commands.getSxmSubscriptionInfo();
-            const sxmInfo = result.data.vehicleDetails.sxmSubscriptionInfo;
-            assert(sxmInfo.channelAccountInfo);
-            assert(sxmInfo.channelAccountInfo.radioId);
-            assert(sxmInfo.channelAccountInfo.packageName);
-        });
-
-        it('should indicate data presence', async () => {
-            const result = await commands.getSxmSubscriptionInfo();
-            assert.strictEqual(result.dataPresent, true);
+            assert.strictEqual(result.data.vehicleDetails.sxmSubscriptionInfo, null);
         });
     });
 

@@ -121,6 +121,30 @@ describe('Vehicle info fallback', () => {
             const commands = { getVehicleDetails: async () => { throw new Error('Request Failed with status 404 - Not Found'); } };
             assert.strictEqual(await fetchVehicleDetailsInfo(commands, VIN), null);
         });
+
+        it('passes a numeric year through unchanged', async () => {
+            const info = await fetchVehicleDetailsInfo(commandsReturning({ data: { vehicleDetails: { ...details, year: 2023 } } }), VIN);
+            assert.deepStrictEqual(info, { make: 'Chevrolet', model: 'Bolt EUV', year: 2023 });
+        });
+
+        it('numeric year from details gives the same name, tracker unique_id, device model and cache as the string year from the vehicle list', async () => {
+            const fromList = new Vehicle({ ...details, year: '2023' });
+            const fromDetails = new Vehicle({ vin: VIN, ...await fetchVehicleDetailsInfo(commandsReturning({ data: { vehicleDetails: { ...details, year: 2023 } } }), VIN) });
+            assert.strictEqual(fromDetails.toString(), fromList.toString());
+
+            const name = fromDetails.toString();
+            const payload = { name, unique_id: MQTT.convertName(name) + '_device_tracker_' + VIN };
+            assert.strictEqual(new Vehicle({ vin: VIN, ...parseTrackerConfig(payload, VIN) }).toString(), name);
+            assert.deepStrictEqual(new MQTT(fromDetails).getDevicePayload(), new MQTT(fromList).getDevicePayload());
+
+            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vehinfo-'));
+            try {
+                saveVehicleInfo(fromDetails, dir);
+                assert.strictEqual(new Vehicle({ vin: VIN, ...loadVehicleInfo(VIN, dir) }).toString(), name);
+            } finally {
+                fs.rmSync(dir, { recursive: true, force: true });
+            }
+        });
     });
 
     describe('parseTrackerConfig', () => {

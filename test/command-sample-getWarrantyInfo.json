@@ -1,5 +1,4 @@
 {
-  "errors": [],
   "data": {
     "vehicleDetails": {
       "warrantyInfo": [
@@ -45,7 +44,5 @@
         }
       ]
     }
-  },
-  "extensions": null,
-  "dataPresent": true
+  }
 }

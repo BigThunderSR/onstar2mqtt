@@ -97,8 +97,8 @@ describe('Vehicle Recall Sensor', () => {
             const state = mqttHA.getVehicleRecallStatePayload(recallSampleData);
             const recall = state.attributes.recalls[0];
             
-            assert.strictEqual(recall.recall_id, 'N252503010');
-            assert.strictEqual(recall.title, 'Unintended Parking Brake Engagement');
+            assert.strictEqual(recall.recall_id, 'TEST-RECALL-001');
+            assert.strictEqual(recall.title, 'Test Recall Title');
             assert.strictEqual(recall.type, 'Product Safety Recall');
             assert.ok(recall.description);
             assert.strictEqual(recall.recall_status, 'A');

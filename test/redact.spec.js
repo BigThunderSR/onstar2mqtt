@@ -131,6 +131,19 @@ describe('redact', () => {
             assert.strictEqual(out.keep, 'ok');
         });
 
+        it('masks the onstarInfo account address and owner account by key', () => {
+            const out = redact({ onstarInfo: { ownerAccount: '000000001', isShared: true, address: { line1: '123 Example St', city: 'Anytown' } } }, secrets);
+            assert.strictEqual(out.onstarInfo.address, '<REDACTED>');
+            assert.strictEqual(out.onstarInfo.ownerAccount, '<REDACTED>');
+            assert.strictEqual(out.onstarInfo.isShared, true);
+        });
+
+        it('masks acctNum in vehicle details account permissions by key', () => {
+            const out = redact({ permissions: { accountPermissions: [{ acctNum: '000000001', permissions: ['TEST_PERMISSION'] }] } }, secrets);
+            assert.strictEqual(out.permissions.accountPermissions[0].acctNum, '<REDACTED>');
+            assert.deepStrictEqual(out.permissions.accountPermissions[0].permissions, ['TEST_PERMISSION']);
+        });
+
         it('recurses into nested objects and arrays', () => {
             const out = redact({ a: [{ password: 'x', vin: '1G1FW6S07N4123456' }] }, secrets);
             assert.strictEqual(out.a[0].password, '<REDACTED>');

@@ -43,7 +43,7 @@ There is no affiliation with this project and GM, Chevrolet nor OnStar. In fact,
 - **New EV Commands** - Added refreshEVChargingMetrics for live charging data, setChargeLevelTarget, stopCharging, and comprehensive EV metrics
 - **Instant EV Metrics Updates (v2.6.0)** - When using `refreshEVChargingMetrics` or `getEVChargingMetrics`, diagnostic sensors (battery level, EV range, charge state, plug state) now update immediately instead of waiting for the next polling cycle
 - **New EV Ignition Sensor (v2.6.0)** - Added `ev_ignition` binary sensor from EV charging metrics data
-- **New Warranty & SXM Commands (v2.8.0)** - Added `getWarrantyInfo` for vehicle warranty coverage details and `getSxmSubscriptionInfo` for SiriusXM subscription status. Both available as MQTT buttons in Home Assistant. Requires OnStarJS 2.16.0+.
+- **New Warranty & SXM Commands (v2.8.0)** - Added `getWarrantyInfo` for vehicle warranty coverage details and `getSxmSubscriptionInfo` for SiriusXM subscription status. Both available as MQTT buttons in Home Assistant. Requires OnStarJS 2.16.0+. _(The SXM button was removed with the onstarjs2 2.17.0 update; see [OnStar API Changes](#onstar-api-changes).)_
 - **Node.js 24 Minimum Requirement (v2.10.0)** - Node.js 24.x is now the minimum supported version. Users running Node.js < 24 directly must upgrade to Node.js 24.x. Docker users are unaffected.
 
 **What This Means for You:**

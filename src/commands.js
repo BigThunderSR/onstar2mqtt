@@ -68,8 +68,10 @@ class Commands {
         return this.onstar.getAccountVehicles();
     }
 
-    async startVehicle() {
-        return this.onstar.start();
+    // options: { cabinTemperature } in whole degrees Celsius (EV cabin preconditioning).
+    // A bare startVehicle passes {} and sends a plain start, as before.
+    async startVehicle(options = {}) {
+        return this.onstar.start(options);
     }
 
     async cancelStartVehicle() {

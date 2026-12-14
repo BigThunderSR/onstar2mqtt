@@ -60,6 +60,14 @@ describe('Commands', () => {
         assert.strictEqual(result, undefined);
     });
 
+    it('should pass startVehicle options through to start', async () => {
+        const calls = [];
+        const startCommands = new Commands({ start: (options) => { calls.push(options); return Promise.resolve(); } });
+        await startCommands.startVehicle({ cabinTemperature: 21 });
+        await startCommands.startVehicle();
+        assert.deepStrictEqual(calls, [{ cabinTemperature: 21 }, {}]);
+    });
+
     it('should call cancelStartVehicle method', async () => {
         const result = await commands.cancelStartVehicle();
         assert.strictEqual(result, undefined);

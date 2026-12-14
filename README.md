@@ -238,7 +238,7 @@ Existing installs normally don't need to set anything. If none of these sources 
   - `{"command": "diagnostics"}` (API v3 returns all diagnostic data - no filtering options available)
   - `{"command": "dumpDiagnostics"}` (fresh diagnostics request + raw dump for troubleshooting; redacted by default, see `ONSTAR_DUMP_BUTTON_REDACT`)
   - ~~`{"command": "setChargingProfile","options": {"chargeMode": "RATE_BASED","rateType": "OFFPEAK"}}`~~ (deprecated - use `setChargeLevelTarget` instead)
-  - `{"command": "startVehicle","options": {"cabinTemperature": 21}}` (remote start with a cabin temperature in whole degrees Celsius; on EVs GM runs this as cabin preconditioning. Tested on a 2024 Silverado EV)
+  - `{"command": "startVehicle","options": {"cabinTemperature": 21}}` (remote start with a cabin temperature in whole degrees Celsius; on EVs GM runs this as cabin preconditioning)
   - `{"command": "setChargeLevelTarget","options": 80}` (set target charge level to 80%)
   - `{"command": "stopCharging"}` (stop active charging session)
   - ~~`{"command": "alert","options": {"action": "Flash"}}`~~ (deprecated - use `flashLights` instead)
